@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Clash Royal API — فاحص كلاش رويال</title>
+  <meta name="description" content="Clash Royal API — فحص حسابات كلاش رويال، التشكيلات، المعارك، فرز البطاقات حسب المستوى، الصناديق القادمة، والكلانات." />
+  <meta name="theme-color" id="metaThemeColor" content="#ffffff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Clash Royal API" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/jpeg" href="https://i.supaimg.com/813ec4a3-9295-4aa3-bda2-c7c7c656a8e2/893e3c8e-7919-4512-9567-ecff30f53ccc.jpg" />
+  <link rel="apple-touch-icon" href="https://i.supaimg.com/813ec4a3-9295-4aa3-bda2-c7c7c656a8e2/893e3c8e-7919-4512-9567-ecff30f53ccc.jpg" />
+  <link rel="stylesheet" href="./style.css" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("cr_api_theme_v3");
+        if (saved === "dark" || saved === "light") {
+          document.documentElement.setAttribute("data-theme", saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-title" id="homeLogoBtn" title="العودة للرئيسية">
+        <img src="https://i.supaimg.com/813ec4a3-9295-4aa3-bda2-c7c7c656a8e2/893e3c8e-7919-4512-9567-ecff30f53ccc.jpg" alt="Clash Royal API Logo" />
+        <div class="brand-text">
+          <span class="brand-name">Clash Royal API</span>
+          <span class="brand-sub">فاحص اللاعبين والكلانات</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="pill-action theme-btn" id="themeToggleBtn" aria-label="تبديل الوضع الليلي">
+          🌙 ليلي
+        </button>
+        <button type="button" class="pill-action install-btn" id="installAppBtn">
+          📲 تثبيت
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <!-- قسم البحث المرتب والمقسّم -->
+    <section class="search-section">
+      <!-- شريط نوع البحث (زرين فقط) + حقل الإدخال -->
+      <div class="search-card">
+        <div class="search-card-head">
+          <span class="search-heading">🔍 البحث السريع</span>
+          <div class="search-modes" role="tablist" aria-label="نوع البحث">
+            <button type="button" class="mode-pill active" id="modePlayerBtn" data-mode="player">
+              👤 بحث عن لاعب
+            </button>
+            <button type="button" class="mode-pill" id="modeClanBtn" data-mode="clan">
+              🛡 بحث عن كلان
+            </button>
+          </div>
+        </div>
+
+        <form class="search-form" id="searchForm">
+          <div class="input-group">
+            <span class="tag-prefix" aria-hidden="true">#</span>
+            <input
+              type="text"
+              class="search-input"
+              id="tagInput"
+              placeholder="أدخل معرف اللاعب مثل 2PP"
+              autocomplete="off"
+              autocapitalize="characters"
+              spellcheck="false"
+            />
+          </div>
+          <button type="submit" class="search-btn">بحث</button>
+        </form>
+      </div>
+
+      <!-- خانات مستقلة للمفضلة وسجل البحث لسهولة العودة -->
+      <div class="quick-access-grid">
+        <div class="qa-box fav-box">
+          <div class="qa-head">
+            <span class="qa-title">⭐ المفضلة <span class="qa-count" id="favCount">0</span></span>
+            <button type="button" class="qa-clear" id="clearFavBtn" style="display:none;">مسح الكل</button>
+          </div>
+          <div class="qa-list" id="favoritesList"></div>
+        </div>
+
+        <div class="qa-box history-box">
+          <div class="qa-head">
+            <span class="qa-title">🕒 سجل البحث <span class="qa-count" id="histCount">0</span></span>
+            <button type="button" class="qa-clear" id="clearHistBtn" style="display:none;">مسح السجل</button>
+          </div>
+          <div class="qa-list" id="historyList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- بطاقة ملخص اللاعب أو الكلان -->
+    <div id="profileHeader"></div>
+
+    <!-- شريط التبويبات -->
+    <nav class="tabs-bar" id="tabsBar" style="display:none;">
+      <button type="button" class="tab-pill" data-tab="deck">🎴 التشكيلة</button>
+      <button type="button" class="tab-pill" data-tab="battles">⚔️ المعارك</button>
+      <button type="button" class="tab-pill" data-tab="cards">🃏 البطاقات</button>
+      <button type="button" class="tab-pill" data-tab="stats">📊 الإحصائيات</button>
+      <button type="button" class="tab-pill" data-tab="chests">📦 الصناديق</button>
+      <button type="button" class="tab-pill" data-tab="badges">🏅 الأوسمة</button>
+      <button type="button" class="tab-pill" data-tab="clan">🛡 الكلان</button>
+    </nav>
+
+    <!-- محتوى القسم النشط -->
+    <div id="appRoot"></div>
+
+    <!-- خانة حقوق مطور الموقع -->
+    <footer class="dev-footer">
+      <div class="dev-card">
+        <div class="dev-info">
+          <div class="dev-badge">💻 حقوق التطوير</div>
+          <div class="dev-name">المطور: <b>حسن فاضل</b></div>
+          <div class="dev-copy">جميع الحقوق محفوظة © 2026 — Clash Royal API</div>
+        </div>
+        <a
+          class="insta-btn"
+          href="https://www.instagram.com/hh22f.f?fqnt=MWJqajAxa3hmdXUwNw=="
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="حساب المطور حسن فاضل على إنستغرام"
+        >
+          <svg class="insta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+          </svg>
+          <span>إنستغرام المطور</span>
+        </a>
+      </div>
+    </footer>
+  </main>
+
+  <!-- نافذة معاينة وحفظ الصورة -->
+  <div class="modal-bg" id="imgModal">
+    <div class="modal-box">
+      <div class="modal-title">📸 الصورة الجاهزة بدقة أصلية</div>
+      <img id="previewImg" alt="Preview" />
+      <div class="modal-actions">
+        <button type="button" class="cap-btn cap-green" id="sendChatBtn" style="display:none;">📤 إرسال للشات</button>
+        <a class="cap-btn cap-primary" id="dlBtn" download="clash_royal_api.png">⬇️ حفظ الصورة</a>
+        <button type="button" class="cap-btn cap-ghost" id="closeModalBtn">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة إرشادات التثبيت على iOS -->
+  <div class="modal-bg" id="iosInstallModal">
+    <div class="modal-box">
+      <div class="ios-icon">📲</div>
+      <div class="modal-title">تثبيت Clash Royal API على آيفون وآيباد</div>
+      <p class="modal-desc">
+        1. اضغط على زر <b>المشاركة (Share)</b> في شريط متصفح Safari.<br />
+        2. اختر <b>إضافة إلى الصفحة الرئيسية (Add to Home Screen)</b>.<br />
+        3. اضغط <b>إضافة (Add)</b> ليعمل كتطبيق مستقل.
+      </p>
+      <div class="modal-actions">
+        <button type="button" class="cap-btn cap-primary" id="closeIosModalBtn">حسناً</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./config.js"></script>
+  <script src="./utils.js"></script>
+  <script src="./canvas.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

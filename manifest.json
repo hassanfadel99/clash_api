@@ -1,0 +1,32 @@
+{
+  "id": "./",
+  "name": "Clash Royal API",
+  "short_name": "Clash Royal API",
+  "description": "Clash Royal API — فحص حسابات كلاش رويال، التشكيلات، المعارك، فرز البطاقات حسب المستوى، الصناديق القادمة، والكلانات.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#f3f6fb",
+  "theme_color": "#ffffff",
+  "categories": [
+    "games",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "https://i.supaimg.com/813ec4a3-9295-4aa3-bda2-c7c7c656a8e2/893e3c8e-7919-4512-9567-ecff30f53ccc.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "https://i.supaimg.com/813ec4a3-9295-4aa3-bda2-c7c7c656a8e2/893e3c8e-7919-4512-9567-ecff30f53ccc.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "maskable"
+    }
+  ]
+}
